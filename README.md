@@ -249,3 +249,5 @@ The icon is drawn by `app/make_icon.swift`.
 
 MIT. Not affiliated with Apple or Anthropic. iMessage is a trademark of Apple
 Inc.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/shivgodhia-imessage-mcp-dljii8?v=9cacdb6d5fcac6d57e51c430bc3a955c)](https://m8ven.ai/mcp/shivgodhia-imessage-mcp-dljii8?s=readme)
