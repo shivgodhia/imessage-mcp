@@ -6,6 +6,8 @@
 
 <p align="center">Let your AI agents read and answer your texts, entirely on your Mac.</p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/shivgodhia-imessage-mcp-dljii8?v=9cacdb6d5fcac6d57e51c430bc3a955c)](https://m8ven.ai/mcp/shivgodhia-imessage-mcp-dljii8?s=readme)
+
 <p align="center">
   <a href="https://github.com/shivgodhia/imessage-mcp/releases/latest/download/iMessage-MCP.dmg"><b>Download for Mac</b></a>
 </p>
@@ -249,5 +251,3 @@ The icon is drawn by `app/make_icon.swift`.
 
 MIT. Not affiliated with Apple or Anthropic. iMessage is a trademark of Apple
 Inc.
-
-[![M8ven Score](https://m8ven.ai/badge/mcp/shivgodhia-imessage-mcp-dljii8?v=9cacdb6d5fcac6d57e51c430bc3a955c)](https://m8ven.ai/mcp/shivgodhia-imessage-mcp-dljii8?s=readme)
