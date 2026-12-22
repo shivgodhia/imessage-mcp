@@ -56,8 +56,11 @@ func runProcess(_ path: String, _ arguments: [String], input: String, timeout: T
 
 /// The real Mac: a native confirmation dialog, and AppleScript to the Messages app.
 public final class LiveBridge: SystemBridge {
-    /// Seconds the dialog waits before giving up without sending.
-    public var confirmTimeout: TimeInterval = 300
+    /// Seconds the dialog waits before giving up without sending. ChatGPT and Codex stop
+    /// waiting for a tool after 300 seconds, so the dialog has to give its answer before
+    /// that, with time left for the send itself. Otherwise the agent hears "timed out",
+    /// cannot tell whether the text went, and the dialog is still on screen.
+    public var confirmTimeout: TimeInterval = 240
 
     public init() {}
 

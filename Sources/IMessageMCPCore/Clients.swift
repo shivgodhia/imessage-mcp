@@ -5,7 +5,7 @@ public struct Client {
     public enum Format {
         /// A JSON file with servers under `key`. `typed` adds `"type": "stdio"` (VS Code wants it).
         case json(key: String, typed: Bool)
-        /// Codex's `~/.codex/config.toml`.
+        /// `~/.codex/config.toml`, which the ChatGPT app and Codex share.
         case codexTOML
         /// Claude Code, through its own `claude mcp` command (it rewrites ~/.claude.json constantly).
         case claudeCode(cli: String)
@@ -36,15 +36,41 @@ public enum Clients {
     /// $HOME first, like the `claude` command and other CLIs, so setup and those tools agree.
     public static var home: String { ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory() }
 
+    /// Where apps live, for spotting an installed client.
+    public static func applicationFolders(home: String = Clients.home) -> [String] {
+        ["/Applications", home + "/Applications"]
+    }
+
+    /// The ChatGPT Mac app has been the Codex app since July 2026 (bundle id com.openai.codex)
+    /// and runs local servers from ~/.codex/config.toml. The ChatGPT app before that
+    /// (com.openai.chat) cannot run local servers at all, so it does not count.
+    static func hasChatGPTApp(in folders: [String]) -> Bool {
+        folders.contains { folder in
+            let info = NSDictionary(contentsOfFile: folder + "/ChatGPT.app/Contents/Info.plist")
+            return info?["CFBundleIdentifier"] as? String == "com.openai.codex"
+        }
+    }
+
     /// Every client we know how to connect that looks installed for this user.
-    public static func installed(home: String = Clients.home, fileManager: FileManager = .default) -> [Client] {
+    public static func installed(
+        home: String = Clients.home, applications: [String]? = nil, fileManager: FileManager = .default
+    ) -> [Client] {
         func exists(_ path: String) -> Bool { fileManager.fileExists(atPath: path) }
+        let applications = applications ?? applicationFolders(home: home)
         var found: [Client] = []
         let support = home + "/Library/Application Support"
-        if exists(support + "/Claude") || exists("/Applications/Claude.app") {
+        if exists(support + "/Claude") || applications.contains(where: { exists($0 + "/Claude.app") }) {
             found.append(Client(
                 name: "Claude", configPath: support + "/Claude/claude_desktop_config.json",
                 format: .json(key: "mcpServers", typed: false), restart: "quit with Cmd+Q and reopen"))
+        }
+        // The ChatGPT app, the Codex CLI and the Codex IDE extension share one config, so this
+        // is one client. It goes by the name of the app when the app is there.
+        let chatGPT = hasChatGPTApp(in: applications)
+        if chatGPT || exists(home + "/.codex") {
+            found.append(Client(
+                name: chatGPT ? "ChatGPT" : "Codex", configPath: home + "/.codex/config.toml",
+                format: .codexTOML, restart: chatGPT ? "quit with Cmd+Q and reopen" : "start a new session"))
         }
         let claudeCLI = [home + "/.local/bin/claude", home + "/.claude/local/claude",
                          "/opt/homebrew/bin/claude", "/usr/local/bin/claude"].first(where: exists)
@@ -52,11 +78,6 @@ public enum Clients {
             found.append(Client(
                 name: "Claude Code", configPath: home + "/.claude.json",
                 format: .claudeCode(cli: cli), restart: "start a new session"))
-        }
-        if exists(home + "/.codex") {
-            found.append(Client(
-                name: "Codex", configPath: home + "/.codex/config.toml",
-                format: .codexTOML, restart: "start a new session"))
         }
         if exists(home + "/.cursor") {
             found.append(Client(
@@ -166,7 +187,7 @@ public enum Clients {
         return .removed
     }
 
-    // MARK: Codex
+    // MARK: ChatGPT and Codex
 
     static let tomlHeader = "[mcp_servers.\(serverName)]"
 
