@@ -13,12 +13,16 @@ public enum Setup {
     }
 
     /// Adds this executable to every installed MCP client.
-    public static func registerAll(executable: String, home: String = Clients.home) -> [Result] {
-        Clients.installed(home: home).map { Result(client: $0, change: Clients.register($0, executable: executable)) }
+    public static func registerAll(
+        executable: String, home: String = Clients.home, applications: [String]? = nil
+    ) -> [Result] {
+        Clients.installed(home: home, applications: applications)
+            .map { Result(client: $0, change: Clients.register($0, executable: executable)) }
     }
 
-    public static func unregisterAll(home: String = Clients.home) -> [Result] {
-        Clients.installed(home: home).map { Result(client: $0, change: Clients.unregister($0)) }
+    public static func unregisterAll(home: String = Clients.home, applications: [String]? = nil) -> [Result] {
+        Clients.installed(home: home, applications: applications)
+            .map { Result(client: $0, change: Clients.unregister($0)) }
     }
 
     /// Versions before 1.0 kept a Python server in ~/.local/share/imessage-mcp.

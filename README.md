@@ -13,8 +13,8 @@
 </p>
 
 iMessage MCP is a local [MCP](https://modelcontextprotocol.io) server for any
-agent on your Mac that speaks MCP: Claude, Claude Code, Codex, Cursor, VS Code,
-Windsurf, Gemini CLI, LM Studio and others. The agent can list your
+agent on your Mac that speaks MCP: Claude, ChatGPT, Claude Code, Codex, Cursor,
+VS Code, Windsurf, Gemini CLI, LM Studio and others. The agent can list your
 conversations, read a thread, search, check for new messages and send a reply.
 
 - **Local.** It reads the Messages database on your Mac and sends through the
@@ -55,13 +55,17 @@ carry over. Installed an AI app later? Open iMessage MCP again, or run
 | App | Config it adds to |
 | --- | --- |
 | Claude | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| ChatGPT and Codex | `~/.codex/config.toml` |
 | Claude Code | user scope, through `claude mcp add` |
-| Codex | `~/.codex/config.toml` |
 | Cursor | `~/.cursor/mcp.json` |
 | VS Code | `~/Library/Application Support/Code/User/mcp.json` |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
 | Gemini CLI | `~/.gemini/settings.json` |
 | LM Studio | `~/.lmstudio/mcp.json` |
+
+ChatGPT here is the Mac app. It shares its file with the Codex command line and
+IDE extension, so connecting one connects all three. ChatGPT on the web or on
+your phone cannot reach a server on your Mac.
 
 Setup only touches apps that are installed, keeps everything else in those
 files, and saves a `.bak-` copy before changing one. A file it cannot read
@@ -116,17 +120,24 @@ keypress.
 `send_message` is the only tool that changes anything, and it tells agents so:
 it is the one tool not marked read-only. An agent that asks before acting shows
 you the recipient and the exact text; click Allow and it goes out, decline and
-nothing is sent. The Claude app and Claude Code ask by default.
+nothing is sent. The Claude app and Claude Code ask by default. So does
+ChatGPT, unless it is set to review approvals for you.
 
 Agents differ here, and most have a mode that runs tools without asking
 (auto-run, full auto, bypass permissions, "always allow" on the tool). If yours
 does not ask, or you are not sure, set `"send": "confirm"` so iMessage MCP asks
 for itself.
 
+In ChatGPT, three things mean a text can go out without you seeing it first:
+the permission mode where ChatGPT reviews approvals for you (some accounts
+start in it), the full access mode, and telling ChatGPT not to ask again for
+`send_message`, which then covers every later text to anyone. Use
+`"send": "confirm"` with any of them.
+
 With `"send": "confirm"` in the options below, iMessage MCP shows its own
 dialog with the recipient and the exact text and three buttons: Don't Send,
 Always Allow, Send. *Always Allow* remembers that conversation and skips the dialog for it next time.
-Nothing is sent if nobody answers within five minutes.
+Nothing is sent if nobody answers within four minutes.
 
 ## Options
 
@@ -249,5 +260,5 @@ The icon is drawn by `app/make_icon.swift`.
 
 ## License
 
-MIT. Not affiliated with Apple or Anthropic. iMessage is a trademark of Apple
-Inc.
+MIT. Not affiliated with Apple, Anthropic or OpenAI. iMessage is a trademark of
+Apple Inc.

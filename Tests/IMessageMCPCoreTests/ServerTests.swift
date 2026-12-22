@@ -589,12 +589,43 @@ final class SetupTests: Fixture {
         let fm = FileManager.default
         try fm.createDirectory(atPath: home + "/.cursor", withIntermediateDirectories: true)
         try fm.createDirectory(atPath: home + "/.codex", withIntermediateDirectories: true)
-        let names = Clients.installed(home: home).map(\.name).filter { $0 != "Claude" }  // /Applications/Claude.app may exist
-        XCTAssertEqual(names, ["Codex", "Cursor"])
-        let results = Setup.registerAll(executable: exe, home: home)
+        // No app folders: only what is in this home counts, whatever this Mac has installed.
+        XCTAssertEqual(Clients.installed(home: home, applications: []).map(\.name), ["Codex", "Cursor"])
+        let results = Setup.registerAll(executable: exe, home: home, applications: [])
         XCTAssertTrue(results.allSatisfy { $0.change == .added })
         XCTAssertNotNil((read(home + "/.cursor/mcp.json")["mcpServers"] as! [String: Any])["imessage"])
         XCTAssertTrue(text(home + "/.codex/config.toml").contains("[mcp_servers.imessage]"))
+    }
+
+    /// A stand-in for /Applications holding a ChatGPT.app with this bundle id.
+    func applications(chatGPTBundleID: String) throws -> String {
+        let folder = directory.appendingPathComponent("Applications-" + chatGPTBundleID).path
+        let contents = folder + "/ChatGPT.app/Contents"
+        try FileManager.default.createDirectory(atPath: contents, withIntermediateDirectories: true)
+        XCTAssertTrue(NSDictionary(dictionary: ["CFBundleIdentifier": chatGPTBundleID])
+            .write(toFile: contents + "/Info.plist", atomically: true))
+        return folder
+    }
+
+    func testChatGPTAppIsConnectedThroughTheCodexConfig() throws {
+        let home = directory.appendingPathComponent("home").path
+        let apps = try applications(chatGPTBundleID: "com.openai.codex")
+        // Installed but never opened: there is no ~/.codex yet.
+        let found = Clients.installed(home: home, applications: [apps])
+        XCTAssertEqual(found.map(\.name), ["ChatGPT"])
+        XCTAssertEqual(found[0].configPath, home + "/.codex/config.toml")
+        XCTAssertEqual(Setup.registerAll(executable: exe, home: home, applications: [apps]).map(\.change), [.added])
+        XCTAssertTrue(text(home + "/.codex/config.toml").contains("[mcp_servers.imessage]\ncommand = \"\(exe)\"\n"))
+        // The app and the Codex command line share that file: still one client, named for the app.
+        XCTAssertEqual(Clients.installed(home: home, applications: [apps]).map(\.name), ["ChatGPT"])
+        XCTAssertEqual(Setup.unregisterAll(home: home, applications: [apps]).map(\.change), [.removed])
+    }
+
+    func testChatGPTAppFromBeforeItRanLocalServersIsNotAClient() throws {
+        let home = directory.appendingPathComponent("home").path
+        let apps = try applications(chatGPTBundleID: "com.openai.chat")
+        XCTAssertEqual(Clients.installed(home: home, applications: [apps]).map(\.name), [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: home + "/.codex"))
     }
 
     func testDefaultOptionsLeaveAskingToClaude() throws {

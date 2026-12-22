@@ -1,6 +1,6 @@
 import Foundation
 
-public let version = "1.2.0"
+public let version = "1.3.0"
 public let bundleIdentifier = "com.shivgodhia.imessage-mcp"
 
 /// Something the caller did wrong or that the Mac refused. Shown to the agent as the tool's error.
